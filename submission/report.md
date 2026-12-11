@@ -12,10 +12,9 @@
 
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|
-| TODO | TODO | Infra & Sweep Lead | TODO |
-| TODO | TODO | Data & Probe Lead | TODO |
-| TODO | TODO | Core Pipeline Lead | TODO |
-| TODO | TODO | Stress Test & QA Lead | TODO |
+| Nguyễn Tùng Dương | 2A202603850 | Infra, Sweep & Stress Defense Lead | Host Colab T4/ngrok, `sweep.py`, `prompts.py` (Zero-Trust), chạy `sweep`/`stress`, viết mục 3 & 6 |
+| TODO | TODO | Data, Geometry & Probe Lead | TODO |
+| TODO | TODO | Core Pipeline, Overlay & QA Lead | TODO |
 
 ## 1. Dataset (BYOD)
 
