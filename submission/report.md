@@ -55,9 +55,18 @@ Chạy `python src/run_lab.py probe` trên endpoint `Qwen/Qwen3-VL-4B-Instruct` 
 
 ## 3. Token-Budget Sweep
 
-TODO: bảng token_sweep.csv; nhận xét max_pixels → visual_tokens / latency / memory.
-**Sweet spot** = max_pixels thấp nhất mà box hư hại còn sống (IoU ≥ 0.5). Đây là cấu hình nhóm khuyến nghị.
-Main và stress không gửi max_pixels, nên các prediction đó chạy ở mặc định của notebook (401408).
+Nhóm chạy `python src/run_lab.py sweep` trên ảnh `sweep_damage.jpg` (split `sweep`) ở 4 mức `max_pixels` tăng dần (`100352`, `200704`, `401408`, `802816`) với cùng một prompt. Kết quả ghi trong `submission/token_sweep.csv`:
+
+| `max_pixels` | `visual_tokens` | `latency_ms` | `peak_memory_mb` | `pred_box_norm1000` | `iou_damage` | `box_survived` (≥ 0.5) | `trace_id` |
+|---:|---:|---:|---:|---|---:|:---:|---|
+| `100352` | `88` | `5887.3` | `2875.4` | `[398, 706, 837, 952]` | `0.7952` | `True` | `4a0bdc0e0bde4b41` |
+| `200704` | `192` | `3224.6` | `2903.7` | `[359, 0, 970, 937]` | `0.2100` | `False` | `5ece8b5e3b4a4ac0` |
+| `401408` | `374` | `4350.3` | `2953.3` | `[398, 706, 837, 940]` | `0.8293` | `True` | `953d1acaedbf4674` |
+| `802816` | `768` | `3610.5` | `3074.1` | `[362, 0, 977, 937]` | `0.2086` | `False` | `636dd1ac8fae47f6` |
+
+- **Quan hệ `max_pixels` → tài nguyên:** Khi tăng `max_pixels` gấp đôi mỗi bước, `visual_tokens` tăng gần tuyến tính (`88 → 192 → 374 → 768`, do Qwen3-VL dùng patch `16 × merge 2` = bội số 32 pixel/chiều) và `peak_memory_mb` tăng đều nhưng nhẹ trên Colab T4 (`2875.4 → 3074.1 MB`, chênh ~`198.7 MB`, không gặp OOM). Độ trễ `latency_ms` ở mức `100352` cao nhất (`5887.3 ms`) do hiệu ứng khởi tạo/warm-up ở lần gọi đầu tiên sau khi server tải lại; các mức sau dao động `3.2–4.4 s`.
+- **Sweet spot (theo `find_sweet_spot`):** **`max_pixels = 100352`** (`88` visual tokens, `iou_damage = 0.7952`) là mức thấp nhất mà box hư hại còn sống (`IoU ≥ 0.5`).
+- **Nhận xét quan trọng về độ ổn định grounding:** Kết quả **không đơn điệu** theo độ phân giải — ở `200704` và `802816`, model khoanh trùm lên gần như cả chiều dọc khung hình (`ymin = 0`, `ymax = 937`) làm IoU rơi xuống `~0.21`, trong khi ở `100352` và `401408` model khoanh đúng vùng hư hại phía dưới (`ymin = 706`). Do đó với mẫu chỉ gồm 1 ảnh (`N = 1`), sweet spot `100352` là cấu hình nhóm khuyến nghị để tiết kiệm token/VRAM, nhưng vẫn cần thêm dữ liệu để đánh giá độ ổn định. Các lệnh `main` và `stress` không gửi `max_pixels` nên đều chạy ở mặc định của notebook (`401408`, mức đạt `iou_damage = 0.8293` cao nhất trong sweep).
 
 ## 4. Region IoU & Decision Accuracy
 
