@@ -68,3 +68,42 @@ def test_wilson_ci_bounds():
         lo, hi = wilson_ci(k, n)
         assert 0.0 <= lo <= hi <= 1.0
         assert math.isfinite(lo) and math.isfinite(hi)
+
+
+def test_convert_with_edge_cases():
+    from lab25.probe import convert_with
+
+    # absolute_pixels + yxyx + inverted corners + out-of-bounds
+    # y1=96, x1=64, y2=192, x2=192 on 640x480 -> [100.0, 200.0, 300.0, 400.0]
+    assert convert_with([192, 192, 96, 64], 640, 480, "absolute_pixels", "yxyx") == pytest.approx(
+        [100.0, 200.0, 300.0, 400.0]
+    )
+    assert convert_with([-50, -20, 700, 600], 640, 480, "absolute_pixels", "xyxy") == [
+        0.0,
+        0.0,
+        1000.0,
+        1000.0,
+    ]
+
+
+def test_infer_convention_all_missing_and_tiebreak():
+    from lab25.probe import infer_convention
+
+    # All raw_box None -> should not crash; tie-break picks norm1000/xyxy with mean_iou 0.0
+    all_none = [
+        {"raw_box": None, "gold_box_norm1000": [100, 100, 400, 400], "img_w": 640, "img_h": 480},
+        {"raw_box": None, "gold_box_norm1000": [200, 200, 500, 500], "img_w": 640, "img_h": 480},
+    ]
+    res = infer_convention(all_none)
+    assert (res["inferred_scale"], res["inferred_order"]) == ("norm1000", "xyxy")
+    assert res["mean_iou"] == 0.0
+    assert len(res["hypotheses"]) == 6
+
+    # Symmetric box [100, 100, 500, 500] on 1000x1000 gives IoU=1.0 for norm1000/xyxy, norm1000/yxyx,
+    # absolute_pixels/xyxy, absolute_pixels/yxyx -> tie-break MUST pick norm1000/xyxy
+    sym = [
+        {"raw_box": [100, 100, 500, 500], "gold_box_norm1000": [100, 100, 500, 500], "img_w": 1000, "img_h": 1000}
+    ]
+    res_sym = infer_convention(sym)
+    assert (res_sym["inferred_scale"], res_sym["inferred_order"]) == ("norm1000", "xyxy")
+    assert res_sym["mean_iou"] == pytest.approx(1.0)
