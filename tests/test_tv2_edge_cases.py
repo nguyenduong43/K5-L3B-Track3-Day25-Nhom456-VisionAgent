@@ -107,3 +107,44 @@ def test_infer_convention_all_missing_and_tiebreak():
     res_sym = infer_convention(sym)
     assert (res_sym["inferred_scale"], res_sym["inferred_order"]) == ("norm1000", "xyxy")
     assert res_sym["mean_iou"] == pytest.approx(1.0)
+
+
+def test_converter_generic_all_conventions_and_clean_dir(monkeypatch):
+    import importlib.util
+    import sys
+    from pathlib import Path
+    from lab25.probe import ORDERS, SCALES, convert_with
+
+    root = Path(__file__).resolve().parent.parent
+    conv_path = root / "submission" / "converter.py"
+
+    prev = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
+    try:
+        spec = importlib.util.spec_from_file_location("tv2_converter_test", conv_path)
+        conv = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(conv)
+    finally:
+        sys.dont_write_bytecode = prev
+
+    # Before probe fills constants, INFERRED_SCALE / INFERRED_ORDER are None -> raise ValueError
+    if conv.INFERRED_SCALE is None or conv.INFERRED_ORDER is None:
+        with pytest.raises(ValueError):
+            conv.to_standard_box([100, 200, 300, 400], 640, 480)
+
+    # Verify all 6 (scale, order) combinations match convert_with (including inverted & OOB)
+    for scale in SCALES:
+        for order in ORDERS:
+            monkeypatch.setattr(conv, "INFERRED_SCALE", scale)
+            monkeypatch.setattr(conv, "INFERRED_ORDER", order)
+            samples = (
+                [100, 200, 300, 400],
+                [400, 300, 100, 200],
+                [-10, 5, 1020, 995],
+            )
+            for raw in samples:
+                scaled = [v / 1000.0 for v in raw] if scale == "relative01" else raw
+                expected = convert_with(scaled, 640, 480, scale, order)
+                assert conv.to_standard_box(scaled, 640, 480) == pytest.approx(expected, abs=0.1)
+
+    assert not (root / "submission" / "__pycache__").exists()
