@@ -14,7 +14,7 @@
 |---|---|---|---|
 | Nguyễn Tùng Dương | 2A202603850 | Infra, Sweep & Stress Defense Lead | Host Colab T4/ngrok, `sweep.py`, `prompts.py` (Zero-Trust), chạy `sweep`/`stress`, viết mục 3 & 6 |
 | TODO | TODO | Data, Geometry & Probe Lead | TODO |
-| TODO | TODO | Core Pipeline, Overlay & QA Lead | TODO |
+| Nguyễn Lâm Tùng | 2A202603854 | Core Pipeline, Overlay & QA Lead | `pipeline.py` (`enforce_consistency`), `overlay.py` (`norm1000_to_pixels`, `draw_overlay`), chạy `main`/`overlays`/`report`, kiểm tra trực quan overlay, viết mục 4, 7, 8 và QA nộp bài |
 
 ## 1. Dataset (BYOD)
 
