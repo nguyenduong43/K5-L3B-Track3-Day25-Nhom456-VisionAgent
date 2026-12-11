@@ -11,10 +11,9 @@
 
 | STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|---|
-| 1 | TODO | TODO | Infra & Sweep Lead | TODO |
-| 2 | TODO | TODO | Data & Probe Lead | TODO |
-| 3 | TODO | TODO | Core Pipeline Lead | TODO |
-| 4 | TODO | TODO | Stress Test & QA Lead | TODO |
+| 1 | Nguyễn Tùng Dương | 2A202603850 | Infra, Sweep & Stress Defense Lead | Host Colab T4/ngrok, `sweep.py` (`find_sweet_spot`), `prompts.py` (`DEFENDED_SYSTEM_PROMPT`), chạy `sweep`/`stress`, viết mục 3 & 6 của `report.md` |
+| 2 | TODO | TODO | Data, Geometry & Probe Lead | TODO |
+| 3 | TODO | TODO | Core Pipeline, Overlay & QA Lead | TODO |
 
 Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
 
@@ -25,6 +24,13 @@ Data & Probe Lead viết `src/lab25/geometry.py` (kể cả `wilson_ci`) và Bư
 INDIVIDUAL — mỗi thành viên tự khai đóng góp và điều đã học.
 
 Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành họ tên không dấu và MSSV của mình, rồi **tự** điền.
+
+## NguyenTungDuong-2A202603850
+
+- Vai trò: Infra, Sweep & Stress Defense Lead (Thành viên 1)
+- Phần đã làm (file / commit): `src/lab25/sweep.py` (`find_sweet_spot`), `src/lab25/prompts.py` (`DEFENDED_SYSTEM_PROMPT`), TODO: bổ sung commit hash và phần chạy Colab / `sweep` / `stress` / báo cáo mục 3 & 6
+- Điều đã hiểu được: TODO (tự ghi điều bạn học được sau khi chạy xong Colab & stress test)
+- Khó khăn và cách xử lý: TODO (tự ghi nếu gặp OOM, ngrok, injection...)
 
 ## HoVaTen-MSSV
 
