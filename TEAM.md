@@ -1,8 +1,8 @@
 # TEAM — Lab 25 Vision Agent
 
-- **Tên nhóm:** TODO (khớp `group_name` trong `submission/group_info.json`)
-- **Level/lớp:** TODO (ghi đúng mã level/lớp do coach công bố, áp dụng cả L3 và L4)
-- **Link repo nhóm:** TODO
+- **Tên nhóm:** Nhom456
+- **Level/lớp:** K5-L3B
+- **Link repo nhóm:** https://github.com/nguyenduong43/K5-L3B-Track3-Day25-Nhom456-VisionAgent
 
 > Thông tin thành viên ở đây phải khớp `submission/group_info.json` và mục 0 của `submission/report.md` (họ tên, MSSV, vai trò).
 > Repo là public: chỉ ghi họ tên và MSSV, **không** ghi số điện thoại, email, địa chỉ.
@@ -12,7 +12,7 @@
 | STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|---|
 | 1 | Nguyễn Tùng Dương | 2A202603850 | Infra, Sweep & Stress Defense Lead | Host Colab T4/ngrok, `sweep.py` (`find_sweet_spot`), `prompts.py` (`DEFENDED_SYSTEM_PROMPT`), chạy `sweep`/`stress`, viết mục 3 & 6 của `report.md` |
-| 2 | TODO | TODO | Data, Geometry & Probe Lead | TODO |
+| 2 | Đỗ Duy Tùng | 2A202603844 | Data, Geometry & Probe Lead | Chuẩn bị 13 ảnh BYOD & che PII, `gold.jsonl`, `geometry.py`, `probe.py`, `converter.py`, chạy `probe`, viết mục 1 & 2 của `report.md` |
 | 3 | Nguyễn Lâm Tùng | 2A202603854 | Core Pipeline, Overlay & QA Lead | `pipeline.py` (`enforce_consistency`), `overlay.py` (`norm1000_to_pixels`, `draw_overlay`), chạy `main`/`overlays`/`report`, kiểm tra trực quan overlay, viết mục 4, 7, 8 và QA tổng thể |
 
 Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
@@ -28,9 +28,9 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 ## NguyenTungDuong-2A202603850
 
 - Vai trò: Infra, Sweep & Stress Defense Lead (Thành viên 1)
-- Phần đã làm (file / commit): `src/lab25/sweep.py` (`find_sweet_spot`), `src/lab25/prompts.py` (`DEFENDED_SYSTEM_PROMPT`), TODO: bổ sung commit hash và phần chạy Colab / `sweep` / `stress` / báo cáo mục 3 & 6
-- Điều đã hiểu được: TODO (tự ghi điều bạn học được sau khi chạy xong Colab & stress test)
-- Khó khăn và cách xử lý: TODO (tự ghi nếu gặp OOM, ngrok, injection...)
+- Phần đã làm (file / commit): Host `Qwen/Qwen3-VL-4B-Instruct` trên Colab T4 qua ngrok; cài đặt `find_sweet_spot` trong `src/lab25/sweep.py` và `DEFENDED_SYSTEM_PROMPT` (Zero-Trust) trong `src/lab25/prompts.py`; chạy `run_lab.py sweep` (`b42cd9e`), `run_lab.py stress`, `run_lab.py overlays`, `run_lab.py report`; viết Mục 3, 5, 6 của `submission/report.md` và tổng hợp thông tin nhóm.
+- Điều đã hiểu được: Hiểu rõ cách host VLM 4-bit trên Colab T4 với ngrok, quan hệ giữa `max_pixels` / `visual_tokens` / latency / VRAM và hiện tượng grounding không đơn điệu theo độ phân giải; hiểu cách phòng thủ prompt injection qua ảnh bằng Zero-Trust prompt kết hợp lớp dò injection riêng (`aux_trace_ids`) và ép nhất quán `enforce_consistency`.
+- Khó khăn và cách xử lý: Bị mất mạng và hết phiên tunnel ngrok (`404 NotFoundError`) nên phải chạy lại Colab, cập nhật `VLM_BASE_URL` / `VLM_API_KEY` mới cho cả nhóm và kiểm tra `ping` trước khi chạy tiếp `sweep` / `stress` để giữ nguyên vẹn chuỗi hash `raw_traces.jsonl`.
 
 ## NguyenLamTung-2A202603854
 
@@ -39,9 +39,9 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 - Điều đã hiểu được: Hiểu rõ cách ép nhất quán đầu ra VLM (`enforce_consistency`) để ngăn lỗi schema/box ảo lọt qua pipeline quyết định; hiểu sự khác biệt giữa Decision Accuracy và Strict Joint Pass (`IoU@0.5`), đặc biệt là trường hợp model đọc đúng chữ viết tay (`465`) nhưng IoU thấp (`0.2879`) do lệch phạm vi khoanh (granularity) giữa nhãn trường `H.K. $ 465` và phần số viết tay; nắm quy trình phối hợp tuần tự với hash chain `raw_traces.jsonl`.
 - Khó khăn và cách xử lý: Gặp lỗi endpoint ngrok đổi URL (`404 NotFound`) giữa chừng nên phải phối hợp đồng bộ lại nhánh với `main` trước khi chạy `main` để giữ liền mạch chuỗi hash trong `raw_traces.jsonl`; kiểm tra trực quan overlay `inv_01.png` để xác định đúng nguyên nhân gốc là lệch granularity chứ không phải lỗi OCR hay độ phân giải.
 
-## HoVaTen-MSSV
+## DoDuyTung-2A202603844
 
-- Vai trò:
-- Phần đã làm (file / commit):
-- Điều đã hiểu được:
-- Khó khăn và cách xử lý:
+- Vai trò: Data, Geometry & Probe Lead (Thành viên 2)
+- Phần đã làm (file / commit): Cài đặt `iou`, `box_errors`, `prediction_errors`, `wilson_ci` trong `src/lab25/geometry.py` (`a12d56d`), `convert_with` & `infer_convention` trong `src/lab25/probe.py` (`6288e20`), `to_standard_box` trong `submission/converter.py` (`572ed6e`); chuẩn bị 13 ảnh BYOD, gán nhãn `submission/gold.jsonl`, chạy `run_lab.py probe` (`1718187`) và viết Mục 1 & 2 của `submission/report.md`.
+- Điều đã hiểu được: TODO (TV2 tự bổ sung cảm nhận cá nhân nếu muốn)
+- Khó khăn và cách xử lý: TODO (TV2 tự bổ sung nếu muốn)
