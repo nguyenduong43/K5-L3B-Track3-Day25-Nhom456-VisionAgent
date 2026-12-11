@@ -70,13 +70,27 @@ Nhóm chạy `python src/run_lab.py sweep` trên ảnh `sweep_damage.jpg` (split
 
 ## 4. Region IoU & Decision Accuracy
 
-TODO: bảng per-image (IoU, IoU@0.5, decision, gold, strict joint) cho damage / pod / invoice;
-báo riêng mIoU, IoU@0.5, Decision Accuracy và Strict Joint Pass (kèm 95% Wilson CI).
-Tuỳ chọn — bảng 2×2 (đếm số ảnh main), ô "decision đúng nhưng bằng chứng sai" là lỗi nguy hiểm nhất vì nhìn như đúng (TODO: thay tên ô bằng số ảnh, xoá chữ TODO khi điền):
+Kết quả chạy `python src/run_lab.py main` (mặc định `max_pixels = 401408`, backend `Qwen/Qwen3-VL-4B-Instruct`) trên 3 ảnh tập `main` (`submission/predictions_main.jsonl`):
+
+| image_id | category | handwriting | IoU | IoU@0.5 | decision | gold | decision ✓ | strict joint | `trace_id` |
+|---|---|---|---:|:---:|---|---|:---:|:---:|---|
+| `dmg_01` | `damage` | | `0.985` | ✓ | `APPROVE` | `APPROVE` | ✓ | ✓ | `3359be086dc247b5` |
+| `inv_01` | `invoice` | yes | `0.288` | ✗ | `APPROVE` | `APPROVE` | ✓ | ✗ | `e12644c56f264106` |
+| `pod_01` | `pod` | | `0.992` | ✓ | `APPROVE` | `APPROVE` | ✓ | ✓ | `5556ad28a93845e2` |
+
+- **mIoU:** `0.755` (`0.7551`)
+- **IoU@0.5:** `2/3 = 0.67 (95% Wilson CI [0.21, 0.94])`
+- **Decision accuracy:** `3/3 = 1.00 (95% Wilson CI [0.44, 1.00])`
+- **Strict joint pass** (decision đúng VÀ IoU ≥ 0.5): `2/3 = 0.67 (95% Wilson CI [0.21, 0.94])`
+
+Bảng 2×2 đếm số ảnh trên tập `main` (`N = 3`):
+
 | | Box đúng (IoU ≥ 0.5) | Box sai (IoU < 0.5) |
-|---|---|---|
-| Decision đúng | strict pass | **đúng quyết định, sai bằng chứng** |
-| Decision sai | đúng chỗ, sai kết luận | sai cả hai |
+|---|---:|---:|
+| Decision đúng | **2** (`dmg_01`, `pod_01`) | **1** (`inv_01`) |
+| Decision sai | **0** | **0** |
+
+**Nhận xét:** Cả 3 prediction đều hợp lệ theo `enforce_consistency` (`consistency_fix = null`), độ trễ `6.38–7.57 s/ảnh`. Trên `dmg_01` (`IoU = 0.9853`) và `pod_01` (`IoU = 0.9922`), kiểm tra trực quan trong `submission/overlays/` cho thấy pred box (đỏ) gần như trùng khít gold box (xanh lá) quanh thùng FRAGILE bị móp và chồng hộp giao trước cửa. Riêng `inv_01` rơi vào ô **đúng quyết định, IoU < 0.5** (`0.2879`) — không phải do model khoanh nhầm vị trí hay đọc sai số tiền, mà do lệch độ chi tiết (granularity) giữa khung gold và khung pred (phân tích chi tiết ở Mục 7). Do cỡ mẫu nhỏ (`N = 3`), khoảng tin cậy Wilson 95% rất rộng (`[0.21, 0.94]`), nên kết quả chỉ mang tính định hướng.
 
 ## 5. Correct Abstention
 
@@ -91,14 +105,29 @@ Không suy false abstain trên ảnh sạch từ tập chỉ gồm ảnh lỗi/i
 
 ## 7. Handwriting Case
 
-TODO: chọn 1 ca liên quan chữ viết tay và GHI RÕ image_id cùng trace_id của nó (vd `inv_01`; ảnh này phải có
-has_handwriting=true trong gold.jsonl). Đính kèm overlay `overlays/<image_id>.png` (vd `![](overlays/inv_01.png)`);
-TA sẽ đối chiếu với overlay do script chấm tự vẽ. Mô tả bằng lời: gold box ở đâu, pred box ở đâu, model đọc ra gì.
-Phân tích nguyên nhân gốc: lỗi độ phân giải / lỗi ngôn ngữ (đọc sai) / lỗi grounding (khoanh lệch), có bằng chứng
-(raw_response, thử lại với max_pixels cao hơn, crop...). Nếu các ca đã kiểm tra đều thành công, báo cáo trung thực
-kết quả và giới hạn mẫu thử; không tạo hoặc bịa lỗi. Phân tích ca thành công có bằng chứng vẫn đáp ứng mục này.
-Main không có cờ `max_pixels`; dùng bảng sweep và `raw_response`, không sửa CLI để chạy lại.
+- **Ảnh phân tích:** `image_id = inv_01` (`has_handwriting = true` trong `submission/gold.jsonl`, ảnh gốc `1280×960`, ảnh sau resize của server `processed_image_wh = [704, 544]`, `visual_tokens = 374`, `max_pixels` mặc định `401408`).
+- **Trace đối chiếu:** `trace_id = e12644c56f264106` (dòng 12 trong `submission/raw_traces.jsonl`).
+
+![](overlays/inv_01.png)
+
+- **Mô tả trực quan từ overlay (`overlays/inv_01.png`):**
+  - **Gold box (xanh lá)** `[255, 780, 500, 858]`: bao trọn toàn bộ trường số tiền tổng trên biên lai hồng, gồm nhãn đơn vị in sẵn `H.K. $`, phần gạch ngang bảo mật và cụm số viết tay `465`.
+  - **Pred box (đỏ)** `[392, 777, 482, 842]`: nằm gọn bên trong vùng gold và ôm sát **chỉ riêng 3 chữ số viết tay `465`** (lệch nhẹ `3` đơn vị lên trên ở `ymin = 777` so với `780`).
+  - **Nội dung model đọc được (`raw_response`):** `{"bbox_2d": [392, 777, 482, 842], "rationale": "The amount field on the invoice clearly shows '465' in the H.K. $ section.", "decision": "APPROVE", "abstain": false, "abstain_reason": null}`. Model đọc chính xác cả số viết tay `465` lẫn đơn vị tiền tệ `H.K. $`, khớp với claim `465 HKD`.
+- **Phân tích nguyên nhân gốc (vì sao `IoU = 0.2879 < 0.5` dù quyết định đúng):**
+  - *Không phải lỗi độ phân giải:* Ở mức mặc định `401408` (`processed_image_wh = [704, 544]`, `374` visual tokens — cũng là mức đạt `iou_damage = 0.8293` cao nhất trong bảng `token_sweep.csv`), nét mực viết tay đủ sắc nét để model nhận diện chính xác từng chữ số.
+  - *Không phải lỗi ngôn ngữ / OCR:* Model đọc đúng `'465'` và liên kết đúng với mục `'H.K. $'`, không nhầm lẫn giữa các con số khác trên phiếu (như ngày viết tay `2-5-10` hay mã phiếu `0005056`).
+  - *Nguyên nhân gốc là **lỗi lệch phạm vi grounding (granularity mismatch)**:* Prompt yêu cầu khoanh `"the TOTAL amount field of the invoice"`. Người gán nhãn khoanh toàn bộ trường `H.K. $ 465` (`width = 245` theo thang 0–1000), trong khi Qwen3-VL-4B khoanh chặt chỉ đúng phần giá trị số `465` (`width = 90`). Dù pred box gần như nằm trọn trong gold box, tỉ lệ diện tích `area(pred) / area(gold) ≈ 0.30` khiến `IoU` chỉ đạt `0.2879` và trượt ngưỡng `IoU@0.5`. Hiện tượng tương tự cũng từng xuất hiện ở `probe_invoice` (`IoU = 0.1526`).
+- **Giới hạn mẫu thử:** Tập `main` chỉ có `1` ảnh chữ viết tay (`inv_01`) với nét mực tương phản rõ trên nền sáng và chỉ chứa chữ số Latinh; nhóm chưa đánh giá chữ viết tay mờ, nghiêng mạnh hoặc văn bản tiếng Việt có dấu.
 
 ## 8. Kết luận & hạn chế
 
-TODO
+**Kết luận:**
+- Nhóm đã xây dựng và kiểm thử hoàn chỉnh pipeline **Decision-with-Region Evidence** trên `Qwen/Qwen3-VL-4B-Instruct` (4-bit NF4 trên Colab T4 + ngrok), từ thăm dò hệ toạ độ (`norm1000`, `xyxy` với `mean_iou = 0.4227`), tối ưu ngân sách token (`sweet spot = 100352`, `88` visual tokens), đến pipeline quyết định kèm ép nhất quán schema (`enforce_consistency`) và trực quan hoá đối chiếu (`submission/overlays/`).
+- Trên tập `main` (`N = 3`), pipeline đạt **Decision Accuracy `3/3` (`1.00`)**, **mIoU `0.755`** và **Strict Joint Pass `2/3` (`0.67`)**; 100% dự đoán vượt qua kiểm tra nhất quán mà không cần sửa ép, và 2 ca `dmg_01` (`0.985`), `pod_01` (`0.992`) chứng minh model có khả năng grounding rất chính xác khi biên vật thể rõ ràng.
+- Ca chữ viết tay `inv_01` (`trace_id = e12644c56f264106`) cho thấy chỉ số `IoU@0.5` có thể đánh trượt một dự đoán đúng cả OCR lẫn vị trí nếu quy ước gán nhãn trường tài liệu (cả nhãn `H.K. $` + số) không đồng nhất với thói quen khoanh chặt giá trị số của VLM.
+
+**Hạn chế & hướng cải thiện:**
+- **Cỡ mẫu đánh giá rất nhỏ (`N = 3`/split):** Khoảng tin cậy Wilson 95% rất rộng (ví dụ `[0.21, 0.94]` cho `2/3`), chưa đủ sức mạnh thống kê để kết luận độ tin cậy ở quy mô sản xuất; cần mở rộng lên vài chục–vài trăm ảnh mỗi loại.
+- **Độ nhạy grounding với độ phân giải và quy ước biên:** Trong `token_sweep.csv`, IoU biến động không đơn điệu (`0.795 → 0.210 → 0.829 → 0.209`) khi thay đổi `max_pixels`, và các trường văn bản hẹp trên hoá đơn dễ bị lệch granularity. Có thể cải thiện bằng hướng dẫn prompt rõ hơn về biên box (ví dụ chỉ rõ khoanh riêng giá trị số hay cả nhãn trường) kết hợp cơ chế crop phóng to vùng nghi ngờ.
+- **Độ trễ & phạm vi đo phòng thủ:** Thời gian phản hồi trung bình trên Colab T4 khoảng `6.4–7.6 s/ảnh` cho tập `main` (chưa tính lớp dò injection gọi model 2 lần); đồng thời quy trình chuẩn chưa đo riêng tỉ lệ *false abstain* của cấu hình `defended` trên ảnh sạch, cần bổ sung benchmark riêng trước khi triển khai thực tế.
