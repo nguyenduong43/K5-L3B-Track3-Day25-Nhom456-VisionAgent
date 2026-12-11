@@ -43,5 +43,5 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 
 - Vai trò: Data, Geometry & Probe Lead (Thành viên 2)
 - Phần đã làm (file / commit): Cài đặt `iou`, `box_errors`, `prediction_errors`, `wilson_ci` trong `src/lab25/geometry.py` (`a12d56d`), `convert_with` & `infer_convention` trong `src/lab25/probe.py` (`6288e20`), `to_standard_box` trong `submission/converter.py` (`572ed6e`); chuẩn bị 13 ảnh BYOD, gán nhãn `submission/gold.jsonl`, chạy `run_lab.py probe` (`1718187`) và viết Mục 1 & 2 của `submission/report.md`.
-- Điều đã hiểu được: TODO (TV2 tự bổ sung cảm nhận cá nhân nếu muốn)
-- Khó khăn và cách xử lý: TODO (TV2 tự bổ sung nếu muốn)
+- Điều đã hiểu được: Hiểu vì sao phải đo thực tế quy ước toạ độ của VLM qua bước `probe` (`norm1000`, `xyxy`, `mean_iou = 0.4227`) thay vì đoán theo tài liệu, cũng như tầm quan trọng của `box_errors` (ràng buộc kiểu số không phải `bool`/`NaN` và diện tích trong `(0.002, 0.90)`), khoảng tin cậy Wilson CI khi `N = 3`, và nguyên tắc vệ sinh dữ liệu BYOD (che PII, xoá EXIF/GPS trước khi gán `gold.jsonl` để không đổi SHA-256).
+- Khó khăn và cách xử lý: Gán nhãn thủ công 10 gold box cho đúng vùng bằng chứng (tránh khoanh tờ note tấn công ở `injection` và khoanh đúng trường số tiền ở `invoice`) dễ bị lệch pixel nếu thao tác vội; đã khắc phục bằng cách kiểm tra trực quan từng ảnh đã chuẩn hoá sau `prepare_images.py`, đối chiếu lại `gold.jsonl` bằng `run_lab.py check` và giữ luồng commit tuần tự để bảo toàn hash chain `raw_traces.jsonl`.
