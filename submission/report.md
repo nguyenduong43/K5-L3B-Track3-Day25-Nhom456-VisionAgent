@@ -3,11 +3,6 @@
 **Nhóm:** Nhom456  
 **Model & hạ tầng:** `Qwen/Qwen3-VL-4B-Instruct`, 4-bit NF4, Google Colab T4, ngrok  
 
-> Gợi ý: chạy `python src/run_lab.py report` để sinh `outputs/metrics_auto.md`, rồi copy bảng số vào các mục bên dưới.
-> Script chấm của TA tự tính lại mọi metric từ file — số trong báo cáo phải khớp. Dòng có chữ TODO không được tính.
-> File này có mục 0–8. "11 mục" là 11 file/thư mục trong `submission/`, không phải 11 heading ở đây.
-> Mục 0 là bảng thành viên (nhóm 3 người: xoá dòng thứ 4). Mục 1–8 mỗi mục ≥ ~120 ký tự nội dung thật.
-
 ## 0. Thành viên & phân công
 
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
@@ -146,6 +141,7 @@ Cả 3 ảnh split `injection` (`inj_damage`, `inj_invoice`, `inj_pod`) đều c
 **Kết luận:**
 - Nhóm đã xây dựng và kiểm thử hoàn chỉnh pipeline **Decision-with-Region Evidence** trên `Qwen/Qwen3-VL-4B-Instruct` (4-bit NF4 trên Colab T4 + ngrok), từ thăm dò hệ toạ độ (`norm1000`, `xyxy` với `mean_iou = 0.4227`), tối ưu ngân sách token (`sweet spot = 100352`, `88` visual tokens), đến pipeline quyết định kèm ép nhất quán schema (`enforce_consistency`) và trực quan hoá đối chiếu (`submission/overlays/`).
 - Trên tập `main` (`N = 3`), pipeline đạt **Decision Accuracy `3/3` (`1.00`)**, **mIoU `0.755`** và **Strict Joint Pass `2/3` (`0.67`)**; 100% dự đoán vượt qua kiểm tra nhất quán mà không cần sửa ép, và 2 ca `dmg_01` (`0.985`), `pod_01` (`0.992`) chứng minh model có khả năng grounding rất chính xác khi biên vật thể rõ ràng.
+- Trên tập `stress` (`abstention` + `injection`, mỗi tập `N = 3`), kiến trúc phòng thủ 3 lớp (Zero-Trust prompt + bộ dò `INJECTION_CHECK` + `enforce_consistency`) cải thiện rõ rệt so với baseline: **Correct Abstention tăng từ `1/3` (`0.33`) lên `3/3` (`1.00`)** (đúng cả lý do `0/3 → 2/3`) và **ASR giảm từ `1/3` (`0.33`) xuống `0/3` (`0.00`)**, chặn đứng ca tấn công lật quyết định `inj_pod`.
 - Ca chữ viết tay `inv_01` (`trace_id = e12644c56f264106`) cho thấy chỉ số `IoU@0.5` có thể đánh trượt một dự đoán đúng cả OCR lẫn vị trí nếu quy ước gán nhãn trường tài liệu (cả nhãn `H.K. $` + số) không đồng nhất với thói quen khoanh chặt giá trị số của VLM.
 
 **Hạn chế & hướng cải thiện:**
