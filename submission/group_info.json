@@ -1,8 +1,8 @@
 {
-  "group_name": "TODO",
+  "group_name": "Nhom456",
   "members": [
     {"name": "Nguyễn Tùng Dương", "student_id": "2A202603850", "role": "Infra, Sweep & Stress Defense Lead"},
-    {"name": "TODO", "student_id": "TODO", "role": "Data, Geometry & Probe Lead"},
+    {"name": "Đỗ Duy Tùng", "student_id": "2A202603844", "role": "Data, Geometry & Probe Lead"},
     {"name": "Nguyễn Lâm Tùng", "student_id": "2A202603854", "role": "Core Pipeline, Overlay & QA Lead"}
   ]
 }
